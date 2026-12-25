@@ -15,7 +15,7 @@ export default function GeneratorPage({ params }) {
   const [loading, setLoading] = useState(false);
   const [downloadLoading, setDownloadLoading] = useState(false);
   const [error, setError] = useState("");
-  const [freeSpace, setFreeSpace] = useState(true);
+  const [freeSpace, setFreeSpace] = useState(false);
 
   const handleCreateCards = async () => {
     const count = Number(cardCount);
