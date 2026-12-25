@@ -1,61 +1,37 @@
 "use client";
-import React from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
-const PlayBingoOptionsPage = () => {
+import { ArrowRight, Headphones, PartyPopper, Play, Sparkles, Users, Volume2 } from "lucide-react";
+
+const games = [
+  { type: "90-ball", title: "90-ball bingo", subtitle: "The big-room classic", description: "Call numbers from 1 to 90, keep track of every draw and let the room decide who gets to shout house!", color: "coral", sample: ["12", "38", "54", "67", "82"], features: ["90 numbers to draw", "Live called-number board", "Check a ticket code"] },
+  { type: "75-ball", title: "75-ball bingo", subtitle: "The party favourite", description: "A lively B-I-N-G-O session with a familiar five-by-five board. Great for a quick game with friends.", color: "violet", sample: ["B", "I", "N", "G", "O"], features: ["75 numbers to draw", "B-I-N-G-O columns", "Check a ticket code"] },
+];
+
+export default function PlayBingoOptionsPage() {
   return (
-    <div>
-      <Navbar></Navbar>
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-indigo-100 to-purple-200 p-6 sm:p-12">
-        <h1 className="text-4xl sm:text-5xl font-bold mb-8 text-indigo-800 text-center">
-          Choose Your Bingo Game
-        </h1>
-
-        <p className="text-lg text-gray-700 mb-6 text-center px-4">
-          Select a bingo game format to get started!
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-5xl">
-          {/* 1-90 Number Bingo */}
-          <Link href="/play-bingo/90-ball" passHref>
-            <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300 ease-in-out transform hover:scale-105 p-6 text-center">
-              <h2 className="text-xl font-semibold text-indigo-600 mb-2">
-                1-90 Number Bingo
-              </h2>
-              <p className="text-gray-600 mb-4">
-                Generate printable 1-90 number bingo cards, perfect for parties
-                and gatherings.
-              </p>
-              <button className="w-full px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg">
-                Play Now
-              </button>
-            </div>
-          </Link>
-
-          {/* 1-75 Number Bingo */}
-          <Link href="/play-bingo/75-ball" passHref>
-            <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300 ease-in-out transform hover:scale-105 p-6 text-center">
-              <h2 className="text-xl font-semibold text-purple-600 mb-2">
-                1-75 Number Bingo
-              </h2>
-              <p className="text-gray-600 mb-4">
-                Enjoy classic 1-75 number bingo with friends and family. Great
-                for social events!
-              </p>
-              <button className="w-full px-4 py-2 bg-purple-600 text-white font-semibold rounded-lg">
-                Play Now
-              </button>
-            </div>
-          </Link>
+    <main className="page-shell">
+      <Navbar />
+      <section className="page-hero">
+        <div className="eyebrow"><PartyPopper size={15} /> The caller&apos;s corner</div>
+        <p className="page-step">01 <span> / 02 · CHOOSE YOUR GAME</span></p>
+        <h1 className="page-title">You bring the people.<br /><span>We&apos;ll bring the numbers.</span></h1>
+        <p className="page-lead">Pick a bingo style to open your caller board. Draw numbers one at a time, see what&apos;s already been called and keep the whole room in sync.</p>
+        <div className="format-grid">
+          {games.map((game) => (
+            <Link key={game.type} href={`/play-bingo/${game.type}`} className={`format-card game-format-card format-${game.color}`}>
+              <div className="format-card-top"><span className="format-icon"><Play size={22} fill="currentColor" /></span><span className="format-tag">{game.subtitle}</span></div>
+              <div className="game-sample">{game.sample.map((item, index) => <span key={item + index}>{item}</span>)}</div>
+              <h2>{game.title}</h2>
+              <p className="format-description">{game.description}</p>
+              <ul>{game.features.map((feature) => <li key={feature}><Sparkles size={15} /> {feature}</li>)}</ul>
+              <span className="format-action">Open caller board <ArrowRight size={17} /></span>
+            </Link>
+          ))}
         </div>
-
-        <footer className="mt-12 w-full text-center text-gray-600">
-          <p>&copy; 2024 Bingozone.online. All rights reserved.</p>
-          <p className="mt-2">Play responsibly. Must be 18+ to play.</p>
-        </footer>
-      </div>
-    </div>
+        <div className="helper-strip"><Volume2 size={19} /><p><strong>Make it a proper game night.</strong> Turn on the sound, connect your screen to a TV and let everyone follow along.</p></div>
+      </section>
+      <footer className="site-footer"><span>BingoZone</span> · Made for moments that matter.</footer>
+    </main>
   );
-};
-
-export default PlayBingoOptionsPage;
+}
