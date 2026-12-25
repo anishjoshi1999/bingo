@@ -3,36 +3,75 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --ink: #172033;
+  --muted: #64748b;
+  --brand: #5546e8;
+  --brand-dark: #4032c8;
+  --surface: #ffffff;
+  --background: #f8f9ff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
-  color: var(--foreground);
+  color: var(--ink);
   background: var(--background);
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
+::selection { color: #fff; background: #6558ec; }
+a { text-decoration: none; }
+button, input { font: inherit; }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+.hero-shell {
+  background:
+    radial-gradient(ellipse at 82% 10%, rgba(255, 220, 180, .48), transparent 34%),
+    radial-gradient(ellipse at 10% 80%, rgba(213, 211, 255, .55), transparent 42%),
+    linear-gradient(135deg, #fbfaff 0%, #f4f3ff 52%, #fff8f1 100%);
+}
+.hero-orb { position: absolute; border-radius: 9999px; pointer-events: none; filter: blur(1px); }
+.hero-orb-one { width: 340px; height: 340px; right: -110px; top: 70px; background: rgba(255,255,255,.45); }
+.hero-orb-two { width: 190px; height: 190px; left: 38%; bottom: -90px; background: rgba(255,255,255,.42); }
+.eyebrow, .section-kicker { display: inline-flex; align-items: center; gap: 8px; color: #5b4be8; font-size: 12px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+.eyebrow { border: 1px solid rgba(99,85,232,.17); border-radius: 999px; background: rgba(255,255,255,.72); padding: 10px 14px; letter-spacing: .06em; text-transform: none; font-size: 13px; }
+.hero-title { color: #18213a; font-size: clamp(3.4rem, 7vw, 5.8rem); font-weight: 950; letter-spacing: -.075em; line-height: .99; }
+.hero-title span { color: #5a4be8; }
+.primary-cta, .secondary-cta { display: inline-flex; min-height: 54px; align-items: center; justify-content: center; gap: 10px; border-radius: 14px; padding: 0 22px; font-weight: 800; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.primary-cta { color: #fff; background: #594be8; box-shadow: 0 12px 24px rgba(89,75,232,.23); }
+.primary-cta:hover { transform: translateY(-2px); background: #493bd5; box-shadow: 0 16px 28px rgba(89,75,232,.3); }
+.secondary-cta { color: #302b62; border: 1px solid #dedcf8; background: rgba(255,255,255,.72); }
+.secondary-cta:hover { transform: translateY(-2px); background: #fff; }
+.trust-dot { width: 7px; height: 7px; border-radius: 50%; background: #36b88a; box-shadow: 0 0 0 3px rgba(54,184,138,.13); }
+.game-preview { position: relative; z-index: 1; border: 1px solid rgba(255,255,255,.9); border-radius: 28px; background: #fff; padding: 25px; box-shadow: 0 30px 80px rgba(53,48,118,.16); transform: rotate(1.5deg); }
+.live-pill { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; background: #e9fbf3; padding: 7px 10px; color: #16845b; font-size: 9px; font-weight: 900; letter-spacing: .08em; }
+.live-pill span { width: 6px; height: 6px; border-radius: 50%; background: #20bd80; }
+.preview-balls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.ball { display: flex; aspect-ratio: 1; max-width: 54px; align-items: center; justify-content: center; border-radius: 50%; color: white; font-size: 21px; font-weight: 950; box-shadow: inset -5px -7px 12px rgba(0,0,0,.12), 0 5px 10px rgba(0,0,0,.1); }
+.ball-b { background: #f16c70; }.ball-i { background: #f3ae43; }.ball-n { background: #5e57d9; }.ball-g { background: #35b98c; }.ball-o { background: #5296e8; }
+.preview-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 7px; }
+.preview-cell { display: flex; min-height: 48px; align-items: center; justify-content: center; border: 1px solid #e9eaf3; border-radius: 10px; background: #f8f9fd; color: #39435b; font-size: 15px; font-weight: 800; }
+.free-cell { background: #f0efff; color: #6254dc; font-size: 11px; letter-spacing: .05em; }
+.marked-cell { border-color: #bcebd8; background: #e6faf1; color: #159467; }
+.float-note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,.9); border-radius: 15px; background: #fff; padding: 12px 15px; color: #6658e9; font-size: 11px; line-height: 1.55; box-shadow: 0 12px 32px rgba(53,48,118,.13); }
+.float-note strong { color: #27314a; font-size: 12px; }.note-top { top: 18%; right: -25px; }.note-bottom { bottom: 7%; left: -34px; color: #e3a23c; }
+.section-title { color: #172033; font-size: clamp(2rem, 4vw, 3.1rem); font-weight: 950; letter-spacing: -.055em; line-height: 1.1; }
+.feature-card { border: 1px solid #ececf5; border-radius: 22px; background: #fff; padding: 28px; box-shadow: 0 8px 30px rgba(34,39,76,.035); transition: transform .22s ease, box-shadow .22s ease; }
+.feature-card:hover { transform: translateY(-5px); box-shadow: 0 18px 38px rgba(34,39,76,.09); }
+.feature-icon { display: flex; width: 52px; height: 52px; align-items: center; justify-content: center; border-radius: 16px; }
+.feature-icon-0 { color: #5b4be8; background: #efedff; }.feature-icon-1 { color: #159b70; background: #e8faf2; }.feature-icon-2 { color: #df9630; background: #fff5e5; }
+
+@media (max-width: 640px) {
+  .game-preview { padding: 18px; border-radius: 22px; }
+  .preview-cell { min-height: 39px; font-size: 13px; }
+  .note-top { right: -7px; top: -28px; }
+  .note-bottom { left: -7px; bottom: -30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 @media print {
-  .bingo-card {
-    page-break-inside: avoid;
-    margin-bottom: 20px; /* Adjust spacing between cards */
-  }
-  #bingo-cards-container {
-    display: grid;
-    grid-template-rows: repeat(4, auto); /* Ensure 4 cards are printed vertically */
-    gap: 20px; /* Spacing between cards */
-  }
+  body { background: #fff; }
+  .bingo-card { page-break-inside: avoid; margin-bottom: 20px; }
+  #bingo-cards-container { display: grid; grid-template-rows: repeat(4, auto); gap: 20px; }
 }
