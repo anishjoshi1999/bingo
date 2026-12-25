@@ -133,7 +133,7 @@ export default function CallerBoard({ params }) {
             <div className="board-panel-heading"><div><span className="panel-kicker">THE NUMBER BOARD</span><h2>Keep your eyes on the numbers</h2></div><span className="board-legend"><i /> Called</span></div>
             <div className={is90 ? "number-board board-90" : "number-board board-75"} style={{ gridTemplateColumns: is90 ? "repeat(10, minmax(0, 1fr))" : "repeat(5, minmax(0, 1fr))" }}>
               {Array.from({ length: totalNumbers }, (_, index) => {
-                const number = index + 1;
+                const number = is90 ? index + 1 : (index % 5) * 15 + Math.floor(index / 5) + 1;
                 const isCalled = called.has(number);
                 const isCurrent = number === recentNumber;
                 const isAnimating = number === animatingNumber && !isCalled;
