@@ -36,7 +36,7 @@ export default function HomePage() {
           <div className="relative mx-auto w-full max-w-[510px]">
             <div className="game-preview">
               <div className="flex items-center justify-between">
-                <div><p className="text-xs font-bold uppercase tracking-[.2em] text-indigo-500">Tonight's little adventure</p><h2 className="mt-1 text-xl font-extrabold text-slate-900">Bingo night!</h2></div>
+                <div><p className="text-xs font-bold uppercase tracking-[.2em] text-indigo-500">Tonight&apos;s little adventure</p><h2 className="mt-1 text-xl font-extrabold text-slate-900">Bingo night!</h2></div>
                 <span className="live-pill"><span /> READY TO PLAY</span>
               </div>
               <div className="preview-balls mt-7" aria-label="Decorative bingo balls"><span className="ball ball-b">B</span><span className="ball ball-i">I</span><span className="ball ball-n">N</span><span className="ball ball-g">G</span><span className="ball ball-o">O</span></div>
