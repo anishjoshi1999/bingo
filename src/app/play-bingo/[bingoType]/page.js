@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
-import { ArrowLeft, Check, ChevronRight, CircleHelp, History, RotateCcw, Volume2, VolumeX, WandSparkles } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, CircleHelp, History, Loader2, RotateCcw, Volume2, VolumeX, WandSparkles } from "lucide-react";
 
 const getBallLabel = (number, is90) => is90 ? "CALL" : ["B", "I", "N", "G", "O"][Math.min(4, Math.floor((number - 1) / 15))];
 
@@ -151,7 +151,7 @@ export default function CallerBoard({ params }) {
                   <strong>{recentNumber || "?"}</strong>
                 </div>
               </div>
-              <p>{isGenerating ? "Mixing up the balls…" : recentNumber ? "That&apos;s the latest number. Who&apos;s getting close?" : "Ready when you are. Draw the first number!"}</p>
+              <p>{isGenerating ? "Mixing up the balls…" : recentNumber ? "That's the latest number. Who's getting close?" : "Ready when you are. Draw the first number!"}</p>
               <button type="button" onClick={generateRandomNumber} disabled={isGenerating || generatedNumbers.length === totalNumbers} className="draw-button">
                 {isGenerating ? "Drawing…" : generatedNumbers.length === totalNumbers ? "All numbers called!" : "Draw next number"} <ChevronRight size={18} />
               </button>
