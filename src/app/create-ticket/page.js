@@ -1,132 +1,37 @@
 "use client";
-import React from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
+import { ArrowRight, Check, Printer, Sparkles, Ticket } from "lucide-react";
 
-const BingoOptionsPage = () => {
+const formats = [
+  { type: "90-ball", title: "90-ball bingo", range: "Numbers 1–90", description: "The classic format with three rows and nine columns. A favourite for community halls, fundraisers and family nights.", tag: "Classic favourite", color: "coral", details: ["3 rows × 9 columns", "15 numbers per ticket", "Great for groups"] },
+  { type: "75-ball", title: "75-ball bingo", range: "Numbers 1–75", description: "The familiar five-by-five grid with BINGO columns. Perfect for parties, classrooms and casual game nights.", tag: "Quick to learn", color: "violet", details: ["5 × 5 number grid", "Optional FREE centre", "Easy to print"] },
+];
+
+export default function BingoOptionsPage() {
   return (
-    <div>
+    <main className="page-shell">
       <Navbar />
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-indigo-100 to-purple-200 p-6 sm:p-12">
-        <h1 className="text-4xl sm:text-5xl font-bold mb-8 text-indigo-800 text-center">
-          Create Your Bingo Game
-        </h1>
-
-        <p className="text-lg text-gray-700 mb-6 text-center px-4">
-          Select a bingo game format to get started!
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-5xl">
-          {/* 1-90 Number Bingo */}
-          <Link href="/create-ticket/90-ball" passHref>
-            <div
-              className="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300 ease-in-out transform hover:scale-105 p-6 text-center"
-              aria-labelledby="bingo-90-ball-title"
-              role="link"
-            >
-              <h2
-                id="bingo-90-ball-title"
-                className="text-xl font-semibold text-indigo-600 mb-2"
-              >
-                1-90 Number Bingo
-              </h2>
-              <p className="text-gray-600 mb-4">
-                Generate printable 1-90 number bingo cards, perfect for parties
-                and gatherings.
-              </p>
-              <button
-                className="w-full px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg"
-                aria-label="Create 1-90 Number Bingo Card"
-              >
-                Start 1-90 Bingo Now
-              </button>
-            </div>
-          </Link>
-
-          {/* 1-75 Number Bingo */}
-          <Link href="/create-ticket/75-ball" passHref>
-            <div
-              className="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300 ease-in-out transform hover:scale-105 p-6 text-center"
-              aria-labelledby="bingo-75-ball-title"
-              role="link"
-            >
-              <h2
-                id="bingo-75-ball-title"
-                className="text-xl font-semibold text-purple-600 mb-2"
-              >
-                1-75 Number Bingo
-              </h2>
-              <p className="text-gray-600 mb-4">
-                Enjoy classic 1-75 number bingo with friends and family. Great
-                for social events!
-              </p>
-              <button
-                className="w-full px-4 py-2 bg-purple-600 text-white font-semibold rounded-lg"
-                aria-label="Create 1-75 Number Bingo Card"
-              >
-                Start 1-75 Bingo Now
-              </button>
-            </div>
-          </Link>
-
-          {/* Blackout Bingo - Optional Section */}
-          {/* <Link href="/bingo/blackout" passHref>
-            <div
-              className="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300 ease-in-out transform hover:scale-105 p-6 text-center"
-              aria-labelledby="bingo-blackout-title"
-            >
-              <h2
-                id="bingo-blackout-title"
-                className="text-xl font-semibold text-green-600 mb-2"
-              >
-                Blackout Bingo
-              </h2>
-              <p className="text-gray-600 mb-4">
-                Be the first to cover all your numbers for a thrilling blackout
-                bingo experience!
-              </p>
-              <button
-                className="w-full px-4 py-2 bg-green-600 text-white font-semibold rounded-lg"
-                aria-label="Create Blackout Bingo Card"
-              >
-                Start Blackout Bingo Now
-              </button>
-            </div>
-          </Link> */}
-
-          {/* Speed Bingo - Optional Section */}
-          {/* <Link href="/bingo/speed" passHref>
-            <div
-              className="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300 ease-in-out transform hover:scale-105 p-6 text-center"
-              aria-labelledby="bingo-speed-title"
-            >
-              <h2
-                id="bingo-speed-title"
-                className="text-xl font-semibold text-yellow-600 mb-2"
-              >
-                Speed Bingo
-              </h2>
-              <p className="text-gray-600 mb-4">
-                A fast-paced version of bingo that keeps you on your toes! Can
-                you keep up?
-              </p>
-              <button
-                className="w-full px-4 py-2 bg-yellow-600 text-white font-semibold rounded-lg"
-                aria-label="Create Speed Bingo Card"
-              >
-                Start Speed Bingo Now
-              </button>
-            </div>
-          </Link> */}
+      <section className="page-hero">
+        <div className="eyebrow"><Sparkles size={15} /> Your cards, your kind of fun</div>
+        <p className="page-step">01 <span> / 02 · PICK A FORMAT</span></p>
+        <h1 className="page-title">Let&apos;s make some<br /><span>bingo magic.</span></h1>
+        <p className="page-lead">Choose the style of bingo you&apos;re playing. We&apos;ll take you through the setup and make a batch of unique, print-ready cards.</p>
+        <div className="format-grid">
+          {formats.map((format) => (
+            <Link key={format.type} href={`/create-ticket/${format.type}`} className={`format-card format-${format.color}`}>
+              <div className="format-card-top"><span className="format-icon"><Ticket size={22} /></span><span className="format-tag">{format.tag}</span></div>
+              <p className="format-range">{format.range}</p>
+              <h2>{format.title}</h2>
+              <p className="format-description">{format.description}</p>
+              <ul>{format.details.map((detail) => <li key={detail}><Check size={15} /> {detail}</li>)}</ul>
+              <span className="format-action">Choose this format <ArrowRight size={17} /></span>
+            </Link>
+          ))}
         </div>
-
-        <footer className="mt-12 w-full text-center text-gray-600">
-          <p>&copy; 2024 Bingozone.online. All rights reserved.</p>
-          <p className="mt-2">Play responsibly. Must be 18+ to play.</p>
-        </footer>
-      </div>
-    </div>
+        <div className="helper-strip"><Printer size={19} /><p><strong>Ready for the real world.</strong> Generate as many unique cards as you need, then download them together as a PDF.</p></div>
+      </section>
+      <footer className="site-footer"><span>BingoZone</span> · Made for moments that matter.</footer>
+    </main>
   );
-};
-
-export default BingoOptionsPage;
+}
