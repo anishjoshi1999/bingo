@@ -1,356 +1,188 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
-import Head from "next/head";
-// Custom Toggle Switch Component
-const ToggleSwitch = ({ isOn, handleToggle }) => {
-  return (
-    <label className="flex items-center cursor-pointer">
-      <div className="relative">
-        <input
-          type="checkbox"
-          className="sr-only"
-          checked={isOn}
-          onChange={handleToggle}
-        />
-        <div
-          className={`block w-14 h-8 rounded-full ${
-            isOn ? "bg-green-400" : "bg-gray-400"
-          }`}
-        ></div>
-        <div
-          className={`dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition ${
-            isOn ? "transform translate-x-6" : ""
-          }`}
-        ></div>
-      </div>
-    </label>
-  );
-};
+import { ArrowLeft, Check, ChevronRight, CircleHelp, History, Loader2, RotateCcw, Volume2, VolumeX, WandSparkles } from "lucide-react";
 
-function Page({ params }) {
-  const { bingoType } = params;
+const getBallLabel = (number, is90) => is90 ? "CALL" : ["B", "I", "N", "G", "O"][Math.min(4, Math.floor((number - 1) / 15))];
+
+export default function CallerBoard({ params }) {
+  const is90 = params.bingoType === "90-ball";
+  const totalNumbers = is90 ? 90 : 75;
   const [generatedNumbers, setGeneratedNumbers] = useState([]);
   const [recentNumber, setRecentNumber] = useState(null);
   const [showResetConfirmation, setShowResetConfirmation] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [animatingNumber, setAnimatingNumber] = useState(null);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
-  const [bingoCode, setBingoCode] = useState(""); // New state for Bingo code
-  const [fetchedCard, setFetchedCard] = useState(null); // New state for fetched card
-  const [searchError, setSearchError] = useState(""); // New state for search error
-
-  const totalNumbers = bingoType === "90-ball" ? 90 : 75;
+  const [bingoCode, setBingoCode] = useState("");
+  const [fetchedCard, setFetchedCard] = useState(null);
+  const [searchError, setSearchError] = useState("");
+  const [checkingCard, setCheckingCard] = useState(false);
   const audioContextRef = useRef(null);
-  const oscillatorRef = useRef(null);
+  const animationRef = useRef(null);
+  const drawTimeoutRef = useRef(null);
 
-  useEffect(() => {
-    // Initialize audio context
-    audioContextRef.current = new (window.AudioContext ||
-      window.webkitAudioContext)();
-
-    return () => {
-      // Cleanup audio context on component unmount
-      if (audioContextRef.current) {
-        audioContextRef.current.close();
-      }
-    };
+  useEffect(() => () => {
+    if (animationRef.current) clearInterval(animationRef.current);
+    if (drawTimeoutRef.current) clearTimeout(drawTimeoutRef.current);
+    if (audioContextRef.current) audioContextRef.current.close();
   }, []);
 
-  const playSound = (frequency) => {
-    if (!isAudioEnabled || !audioContextRef.current) return;
-
-    // Stop previous oscillator if it exists
-    if (oscillatorRef.current) {
-      oscillatorRef.current.stop();
-    }
-
-    // Create and configure oscillator
-    const oscillator = audioContextRef.current.createOscillator();
-    const gainNode = audioContextRef.current.createGain();
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(
-      frequency,
-      audioContextRef.current.currentTime
-    );
-    gainNode.gain.setValueAtTime(0.1, audioContextRef.current.currentTime);
-
-    // Connect and start
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContextRef.current.destination);
-    oscillator.start();
-    oscillatorRef.current = oscillator;
-
-    // Stop after a short duration
-    setTimeout(() => {
-      oscillator.stop();
-      oscillatorRef.current = null;
-    }, 100);
-  };
-  const checkWinner = async () => {
-    setSearchError("");
+  const playSound = (frequency = 640) => {
+    if (!isAudioEnabled || typeof window === "undefined") return;
     try {
-      const response = await fetch("/api/check-winner", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ code: bingoCode }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || "Failed to fetch card");
-      }
-
-      const data = await response.json();
-      console.log(data);
-      setFetchedCard(data.card);
-    } catch (error) {
-      setSearchError(error.message);
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioContextRef.current) audioContextRef.current = new AudioContextClass();
+      const context = audioContextRef.current;
+      if (context.state === "suspended") context.resume();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+      gain.gain.setValueAtTime(0.075, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.18);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.18);
+    } catch {
+      // Audio is a nice extra; the caller board still works without it.
     }
   };
+
   const generateRandomNumber = () => {
-    if (generatedNumbers.length === totalNumbers) {
-      alert("All numbers have been drawn!");
-      return;
-    }
-
+    if (isGenerating || generatedNumbers.length >= totalNumbers) return;
     setIsGenerating(true);
-    const animationDuration = Math.floor(Math.random() * 4000) + 1000; // Random duration between 1 to 5 seconds
-
-    const animationInterval = setInterval(() => {
-      let randomNum;
-      do {
-        randomNum = Math.floor(Math.random() * totalNumbers) + 1;
-      } while (generatedNumbers.includes(randomNum));
-      setAnimatingNumber(randomNum);
-
-      // Play sound with frequency based on the number
-      playSound(200 + randomNum * 10);
-    }, 100);
-
-    setTimeout(() => {
-      clearInterval(animationInterval);
+    animationRef.current = setInterval(() => {
+      let candidate;
+      do { candidate = Math.floor(Math.random() * totalNumbers) + 1; }
+      while (generatedNumbers.includes(candidate));
+      setAnimatingNumber(candidate);
+    }, 85);
+    drawTimeoutRef.current = setTimeout(() => {
+      clearInterval(animationRef.current);
       let finalNumber;
-      do {
-        finalNumber = Math.floor(Math.random() * totalNumbers) + 1;
-      } while (generatedNumbers.includes(finalNumber));
-
-      setGeneratedNumbers((prev) => [...prev, finalNumber]);
+      do { finalNumber = Math.floor(Math.random() * totalNumbers) + 1; }
+      while (generatedNumbers.includes(finalNumber));
+      setGeneratedNumbers((previous) => [...previous, finalNumber]);
       setRecentNumber(finalNumber);
       setAnimatingNumber(null);
       setIsGenerating(false);
-
-      // Play a final "success" sound
-      playSound(800);
-    }, animationDuration);
+      playSound(540 + (finalNumber % 8) * 45);
+    }, 1050);
   };
 
   const resetGame = () => {
+    if (animationRef.current) clearInterval(animationRef.current);
+    if (drawTimeoutRef.current) clearTimeout(drawTimeoutRef.current);
     setGeneratedNumbers([]);
     setRecentNumber(null);
+    setAnimatingNumber(null);
+    setIsGenerating(false);
+    setFetchedCard(null);
+    setBingoCode("");
+    setSearchError("");
     setShowResetConfirmation(false);
   };
 
-  const toggleAudio = () => {
-    setIsAudioEnabled(!isAudioEnabled);
+  const checkWinner = async (event) => {
+    event.preventDefault();
+    setSearchError("");
+    setFetchedCard(null);
+    if (!bingoCode.trim()) {
+      setSearchError("Enter the player code printed at the bottom of their ticket.");
+      return;
+    }
+    setCheckingCard(true);
+    try {
+      const response = await fetch("/api/check-winner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: bingoCode.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "We couldn't find that ticket code.");
+      setFetchedCard(data.card);
+    } catch (error) {
+      setSearchError(error.message || "We couldn't find that ticket code.");
+    } finally {
+      setCheckingCard(false);
+    }
   };
 
+  const called = new Set(generatedNumbers);
+  const currentProgress = Math.round((generatedNumbers.length / totalNumbers) * 100);
+
   return (
-    <>
-      <Head>
-        <title>
-          {bingoType === "90-ball" ? "90-Ball Bingo" : "75-Ball Bingo"} | Fun
-          Bingo Game
-        </title>
-        <meta
-          name="description"
-          content="Play a fun game of Bingo! Generate numbers and check if you have won. Play 90-ball or 75-ball Bingo!"
-        />
-        <meta
-          name="keywords"
-          content="Bingo, 90-ball Bingo, 75-ball Bingo, Play Bingo, Bingo Game"
-        />
-        <meta property="og:title" content="Bingo Game | Play Now" />
-        <meta
-          property="og:description"
-          content="Join the Bingo fun! Generate random numbers and check if you have a winner."
-        />
-      </Head>
+    <main className="page-shell">
       <Navbar />
-      <div className="flex min-h-screen bg-gradient-to-b from-indigo-100 to-purple-200 p-4">
-        {/* Left side - Number table (70% width) */}
-        <div className="w-full md:w-[70%] p-4 bg-white rounded-lg shadow-md overflow-hidden">
-          <h1 className="text-4xl font-bold mb-4 text-indigo-800 text-center">
-            {bingoType === "90-ball" ? "90-Ball Bingo" : "75-Ball Bingo"}
-          </h1>
-          <div className="grid grid-cols-10 gap-2">
-            {Array.from({ length: totalNumbers }).map((_, index) => {
-              const num = index + 1;
-              return (
-                <div
-                  key={num}
-                  className={`flex items-center justify-center w-10 h-10 text-xl font-bold rounded-md transition-all duration-200 cursor-pointer
-                    ${
-                      generatedNumbers.includes(num)
-                        ? num === recentNumber
-                          ? "bg-red-500 text-white animate-pulse"
-                          : "bg-green-300"
-                        : num === animatingNumber
-                        ? "bg-yellow-300 animate-pulse"
-                        : "bg-gray-200 hover:bg-gray-300"
-                    }`}
-                >
-                  {num}
+      <section className="caller-page">
+        <div className="caller-topline">
+          <Link href="/play-bingo" className="back-link"><ArrowLeft size={16} /> All game formats</Link>
+          <span className="caller-live"><span /> CALLER BOARD READY</span>
+        </div>
+        <div className="caller-heading">
+          <div><div className="eyebrow"><WandSparkles size={15} /> Your game night starts now</div><h1>{is90 ? "90-ball" : "75-ball"} <span>bingo.</span></h1><p>One number at a time. Keep the board on screen and let the room play along.</p></div>
+          <div className="game-progress"><div><strong>{generatedNumbers.length}</strong><span>of {totalNumbers} called</span></div><div className="progress-track"><span style={{ width: `${currentProgress}%` }} /></div><small>{currentProgress}% through the game</small></div>
+        </div>
+
+        <div className="caller-layout">
+          <section className="caller-board-panel">
+            <div className="board-panel-heading"><div><span className="panel-kicker">THE NUMBER BOARD</span><h2>Keep your eyes on the numbers</h2></div><span className="board-legend"><i /> Called</span></div>
+            {!is90 && <div className="board-letters" aria-hidden="true">{["B", "I", "N", "G", "O"].map((letter) => <span key={letter}>{letter}</span>)}</div>}
+            <div className={is90 ? "number-board board-90" : "number-board board-75"} style={{ gridTemplateColumns: is90 ? "repeat(10, minmax(0, 1fr))" : "repeat(5, minmax(0, 1fr))" }}>
+              {Array.from({ length: totalNumbers }, (_, index) => {
+                const number = is90 ? index + 1 : (index % 5) * 15 + Math.floor(index / 5) + 1;
+                const isCalled = called.has(number);
+                const isCurrent = number === recentNumber;
+                const isAnimating = number === animatingNumber && !isCalled;
+                return <div key={number} className={`number-tile ${isCalled ? "is-called" : ""} ${isCurrent ? "is-current" : ""} ${isAnimating ? "is-rolling" : ""}`} aria-label={`Number ${number}${isCalled ? ", called" : ""}`}>{number}</div>;
+              })}
+            </div>
+          </section>
+
+          <aside className="caller-controls">
+            <section className="current-call-card">
+              <div className="current-call-top"><span className="panel-kicker">UP NEXT, THE BIG ONE</span><span className="call-sparkle">✦</span></div>
+              <div className="current-ball-wrap">
+                <div className={`current-ball ${recentNumber ? "has-number" : ""}`}>
+                  <span>{recentNumber ? getBallLabel(recentNumber, is90) : "BINGO"}</span>
+                  <strong>{recentNumber || "?"}</strong>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right side - Controls and generated numbers (30% width) */}
-        <div className="w-full md:w-[30%] p-4 flex flex-col">
-          {/* Action Buttons */}
-          <div className="flex flex-col gap-4 mb-8">
-            <button
-              onClick={generateRandomNumber}
-              disabled={isGenerating}
-              className={`px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-lg transition duration-300 transform hover:scale-105
-                ${
-                  isGenerating
-                    ? "opacity-50 cursor-not-allowed"
-                    : "hover:bg-indigo-700"
-                }`}
-            >
-              {isGenerating ? "Generating..." : "Generate Number"}
-            </button>
-
-            <button
-              onClick={() => setShowResetConfirmation(true)}
-              disabled={isGenerating}
-              className={`px-6 py-3 bg-red-500 text-white font-semibold rounded-lg shadow-lg transition duration-300 transform hover:scale-105
-                ${
-                  isGenerating
-                    ? "opacity-50 cursor-not-allowed"
-                    : "hover:bg-red-600"
-                }`}
-            >
-              Reset Game
-            </button>
-
-            {/* Audio Toggle */}
-            <div className="flex items-center justify-between bg-white p-3 rounded-lg shadow">
-              <span className="text-lg font-semibold text-gray-700">Audio</span>
-              <ToggleSwitch isOn={isAudioEnabled} handleToggle={toggleAudio} />
-            </div>
-          </div>
-          {/* Check Winner Section */}
-          <div className="flex flex-col gap-2 mb-4">
-            <input
-              type="text"
-              placeholder="Enter Bingo Code"
-              value={bingoCode}
-              onChange={(e) => setBingoCode(e.target.value)}
-              className="border p-2 rounded"
-            />
-            <button
-              onClick={checkWinner}
-              className={`px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-lg transition duration-300 transform hover:scale-105`}
-            >
-              Check Winner
-            </button>
-            {searchError && <p className="text-red-500">{searchError}</p>}
-          </div>
-
-          {/* Generated Numbers Section */}
-          <h2 className="text-2xl font-semibold text-indigo-700 mb-2 flex items-center justify-center">
-            Generated Numbers 🎉
-          </h2>
-          <div className="flex flex-wrap gap-2 justify-center">
-            {generatedNumbers.map((num, index) => (
-              <div
-                key={`call-${index + 1}`}
-                className={`flex flex-col items-center justify-center w-24 h-12 rounded-lg shadow-md transition-all duration-200
-                  ${
-                    index === generatedNumbers.length - 1
-                      ? "bg-red-500 text-white animate-pulse"
-                      : "bg-blue-300 hover:bg-blue-400"
-                  }`}
-              >
-                <span className="text-lg font-bold">{num}</span>
-                <span className="text-xs text-gray-800">ball-{index + 1}</span>
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Reset Confirmation Dialog */}
-        {showResetConfirmation && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-            <div className="bg-white p-6 rounded-lg shadow-lg">
-              <h2 className="text-lg font-bold mb-2">Reset Game</h2>
-              <p className="mb-4">
-                Are you sure you want to reset the game? This action will clear
-                all generated numbers.
-              </p>
-              <div className="flex justify-end gap-2">
-                <button
-                  onClick={() => setShowResetConfirmation(false)}
-                  className="px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={resetGame}
-                  className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded"
-                >
-                  Reset
-                </button>
+              <p>{isGenerating ? "Mixing up the balls…" : recentNumber ? "That's the latest number. Who's getting close?" : "Ready when you are. Draw the first number!"}</p>
+              <button type="button" onClick={generateRandomNumber} disabled={isGenerating || generatedNumbers.length === totalNumbers} className="draw-button">
+                {isGenerating ? "Drawing…" : generatedNumbers.length === totalNumbers ? "All numbers called!" : "Draw next number"} <ChevronRight size={18} />
+              </button>
+              <div className="caller-utilities">
+                <button type="button" onClick={() => setIsAudioEnabled((enabled) => !enabled)} aria-pressed={isAudioEnabled}>{isAudioEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}{isAudioEnabled ? "Sound on" : "Sound off"}</button>
+                <button type="button" onClick={() => setShowResetConfirmation(true)} disabled={isGenerating}><RotateCcw size={16} /> New game</button>
               </div>
-            </div>
-          </div>
-        )}
-      </div>
+            </section>
 
-      {fetchedCard && fetchedCard.card && fetchedCard.card.length > 0 && (
-        <div className="mt-4 p-4 bg-white rounded-lg shadow-md">
-          <h2 className="text-2xl font-bold mb-2">Bingo Card</h2>
-          <table className="w-full border-collapse">
-            <tbody>
-              {fetchedCard.card.map((row, rowIndex) => (
-                <tr key={rowIndex}>
-                  {row.map((number, colIndex) => {
-                    const isGeneratedNumber = generatedNumbers.includes(number);
-                    const isFreeSpace =
-                      fetchedCard.withFreeSpace &&
-                      rowIndex === Math.floor(fetchedCard.card.length / 2) &&
-                      colIndex === Math.floor(row.length / 2);
-                    const cellClass = `
-                        border-2 border-indigo-300 px-4 py-3 text-xl font-medium text-center 
-                        ${
-                          isGeneratedNumber
-                            ? "bg-orange-400"
-                            : isFreeSpace
-                            ? "bg-indigo-100"
-                            : "bg-gray-200"
-                        } 
-                        hover:bg-indigo-200 transition-colors duration-200
-                      `;
-                    return (
-                      <td key={colIndex} className={cellClass}>
-                        {number || (isFreeSpace ? "FREE" : "")}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            <section className="history-panel">
+              <div className="history-heading"><h2><History size={17} /> Called numbers</h2><span>{generatedNumbers.length}</span></div>
+              {generatedNumbers.length === 0 ? <p className="empty-history">Your called numbers will show up here. Let&apos;s make the first one count!</p> : <div className="called-number-list">{[...generatedNumbers].reverse().map((number, index) => <span key={number} className={index === 0 ? "latest-called" : ""}><small>{getBallLabel(number, is90)}</small>{number}</span>)}</div>}
+            </section>
+
+            <form className="ticket-check-panel" onSubmit={checkWinner}>
+              <div className="history-heading"><h2><Check size={17} /> Check a player&apos;s card</h2><CircleHelp size={16} /></div>
+              <p>Enter the code printed on the bottom of their ticket.</p>
+              <div className="code-entry"><input value={bingoCode} onChange={(event) => setBingoCode(event.target.value)} placeholder="e.g. A1B2C3" aria-label="Bingo ticket code" /><button type="submit" disabled={checkingCard}>{checkingCard ? <Loader2 size={17} className="animate-spin" /> : <ChevronRight size={18} />}</button></div>
+              {searchError && <p className="form-error" role="alert">{searchError}</p>}
+              {fetchedCard?.card?.length > 0 && <div className="checked-ticket"><strong>Ticket found!</strong><div className={is90 ? "checked-ticket-grid ninety" : "checked-ticket-grid"}>{fetchedCard.card.flat().map((number, index) => {
+                const isFree = fetchedCard.withFreeSpace && index === Math.floor(fetchedCard.card.length * (fetchedCard.card[0]?.length || 0) / 2);
+                const isHit = number && called.has(number);
+                return <span key={index} className={isHit ? "hit" : isFree ? "free" : ""}>{number || (isFree ? "FREE" : "")}</span>;
+              })}</div><small>Matched numbers are highlighted as they are called.</small></div>}
+            </form>
+          </aside>
         </div>
-      )}
-    </>
+        {showResetConfirmation && <div className="dialog-backdrop" role="presentation"><section className="reset-dialog" role="dialog" aria-modal="true" aria-labelledby="reset-title"><span className="dialog-icon"><RotateCcw size={22} /></span><h2 id="reset-title">Start a fresh game?</h2><p>This clears the called numbers and the checked ticket from this board.</p><div><button type="button" onClick={() => setShowResetConfirmation(false)} className="dialog-cancel">Keep playing</button><button type="button" onClick={resetGame} className="dialog-confirm">Reset board</button></div></section></div>}
+      </section>
+      <footer className="site-footer"><span>BingoZone</span> · Made for moments that matter.</footer>
+    </main>
   );
 }
-
-export default Page;
